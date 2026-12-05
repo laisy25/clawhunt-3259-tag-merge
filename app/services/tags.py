@@ -259,12 +259,14 @@ def assign_tags(
     tag_ids: Iterable[uuid.UUID],
     actor: str = "system",
     registry: ReferenceRegistry | None = None,
+    follow_merge: bool = False,
     outbox: Outbox | None = None,
     bus: EventBus | None = None,
 ) -> dict[str, Any]:
     """给业务对象打标签。
 
-    - 传入已合并的标签时自动重定向到最终标签（旧名/旧 id 仍然可用）；
+    - 传入已合并（merged）的标签默认 409 `tag_merged`，并回目标 id：合并后不允许再往源标签加引用；
+      需要兼容老客户端时可显式 `follow_merge=True`，自动纠正到最终目标标签；
     - 传入已废弃（deprecated）的标签直接 409；
     - 先对标签行加行锁，合并事务与打标签事务因此串行，迁移期间不会冒出新引用。
     """
@@ -294,17 +296,29 @@ def assign_tags(
     resolved_ids: list[uuid.UUID] = []
     for tag_id in wanted:
         tag = found[tag_id]
-        final, _chain = resolve_final_target(session, org_id, tag)
-        if final.status == "deprecated":
+        if tag.status == "merged":
+            # 合并后的源标签是墓碑：默认直接 409，避免「合并完又冒出新引用」；
+            # 老客户端还会拿旧 id 打标时可以显式 follow_merge=True 纠正到目标标签。
+            final, _chain = resolve_final_target(session, org_id, tag)
+            if not follow_merge:
+                raise conflict(
+                    "tag_merged",
+                    "标签已合并，请改用 merged_into_id 指向的目标标签",
+                    {"tag_id": str(tag.id), "merged_into_id": str(final.id)},
+                )
+            if final.id != tag.id:
+                redirected.append({"from": str(tag.id), "to": str(final.id)})
+            candidate = final
+        else:
+            candidate = tag
+        if candidate.status == "deprecated":
             raise conflict(
                 "tag_deprecated",
                 "已废弃的标签不能再被新对象选用，请改用替代标签",
-                {"tag_id": str(tag_id)},
+                {"tag_id": str(candidate.id)},
             )
-        if final.id != tag.id:
-            redirected.append({"from": str(tag.id), "to": str(final.id)})
-        if final.id not in resolved_ids:
-            resolved_ids.append(final.id)
+        if candidate.id not in resolved_ids:
+            resolved_ids.append(candidate.id)
 
     now = utcnow()
     inserted = 0

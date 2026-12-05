@@ -298,6 +298,7 @@ def test_assign_after_merge_redirects_old_tag_to_target(session):
         object_id=fresh.id,
         tag_ids=[data["source"].id],
         actor="tester",
+        follow_merge=True,
     )
 
     assert result["redirected"] == [
@@ -307,6 +308,42 @@ def test_assign_after_merge_redirects_old_tag_to_target(session):
         session, object_type="member_enterprise", object_id=fresh.id
     )
     assert live == [str(data["target"].id)]
+
+
+def test_assign_to_merged_tag_is_rejected_without_writing(session):
+    """合并后默认禁止再用源标签打标：409 且一条引用都不写。"""
+
+    from app.errors import ApiError
+    from app.services import assign_tags
+
+    data = build_fixture(session)
+    merge_tag(
+        session,
+        org_id=ORG_ID,
+        source_tag_id=data["source"].id,
+        into_tag_id=data["target"].id,
+    )
+    fresh = new_enterprise(session)
+    session.commit()
+
+    with pytest.raises(ApiError) as excinfo:
+        assign_tags(
+            session,
+            org_id=ORG_ID,
+            site_id=SITE_ID,
+            object_type="member_enterprise",
+            object_id=fresh.id,
+            tag_ids=[data["source"].id],
+        )
+
+    assert excinfo.value.status_code == 409
+    assert excinfo.value.code == "tag_merged"
+    assert excinfo.value.details["merged_into_id"] == str(data["target"].id)
+    assert live_reference_tags(
+        session, object_type="member_enterprise", object_id=fresh.id
+    ) == []
+    # 源标签名下依然没有任何有效引用
+    assert sum(count_live_references(session, tag_id=data["source"].id).values()) == 0
 
 
 def test_merge_does_not_touch_unrelated_tags(session):

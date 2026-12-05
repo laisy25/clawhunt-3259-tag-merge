@@ -47,7 +47,12 @@ CREATE UNIQUE INDEX uq_<obj>_tag_live
 - 只锁**标签行**，两个 id 一起 `IN (...) ORDER BY id FOR UPDATE`。固定顺序是避免
   两个方向相反的合互相等待的前提（`test_opposite_direction_merge_does_not_deadlock`）。
 - `assign_tags()`（对象打标签）也先对标签行加 `FOR UPDATE`，所以「合并迁移引用」与
-  「给对象打源标签」天然串行：不会出现迁移之后又冒出一条指向已 merged 标签的引用。
+  「给对象打源标签」天然串行。
+- 光靠串行还不够：合并提交之后，老客户端仍可能拿旧 id 打标。`assign_tags()` 因此对
+  `status='merged'` 的标签**默认拒绝**（409 `tag_merged`，带上 `merged_into_id` 让调用方改指目标），
+  只有显式 `follow_merge=True` 才自动纠正到最终目标标签——保证「合并后不会再产生指向源标签的新引用」
+  是入口层面的硬规则，而不只是迁移当下的时序巧合
+  （`test_assign_to_merged_tag_is_rejected_without_writing`、`test_assign_after_merge_redirects_old_tag_to_target`）。
 - 同一源标签的两个并发合并：后到的那个在锁释放后重读，看到 `status='merged'`，
   同一目标走幂等回放、不同目标返回 409；不会产生第二份迁移或第二个事件
   （`test_concurrent_merges_of_same_source_serialize`）。

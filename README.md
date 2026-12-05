@@ -6,7 +6,7 @@
 提交后发出 `taxonomy.tag_merged` 事件；跨字典合并一律 400。
 
 技术栈与平台约定一致：Python 3.11+ / FastAPI / SQLAlchemy 2 / Alembic / PostgreSQL 16（本地实测 16.9）。
-测试跑在真实 PostgreSQL 上（不 mock 数据库、不 `create_all` 绕过迁移），共 57 条用例。
+测试跑在真实 PostgreSQL 上（不 mock 数据库、不 `create_all` 绕过迁移），共 62 条用例。
 
 ## 一、实现要点
 
@@ -18,7 +18,8 @@
 | 引用表通过注册表登记 | `ReferenceRegistry` + `ReferenceTable`（四类对象各一张 `<object>_tag` 表），`REGISTRY.validate()` 上线前核对表/外键/部分唯一索引 |
 | 发布 `taxonomy.tag_merged` | `app/events.py` 事务性发件箱：事件行与业务写入同事务，提交后 `dispatch`；`relay_pending` 用 `FOR UPDATE SKIP LOCKED` 补发 |
 | 合并只能在同一字典内 | `merge_tag` 校验 `dictionary_id`，否则 400 `cross_dictionary_merge` |
-| 中途失败整体回滚 | 服务内 `try/except: rollback; raise`；测试用真实 PG 触发器在第四张引用表上制造失败 |
+| 中途失败整体回滚 | 服务内 `try/except: rollback; raise`；测试在四张引用表上分别装真实 PG 触发器制造失败 |
+| 合并后不再冒出指向源标签的新引用 | `assign_tags()` 对 merged 标签默认 409 `tag_merged`（回 `merged_into_id`），显式 `follow_merge=True` 才重定向；打标签与合并都先锁标签行 |
 
 ## 二、目录结构
 
@@ -38,7 +39,7 @@ app/
     routes.py         合并、标签详情、别名解析、引用统计、健康检查
   main.py             应用装配
 migrations/versions/3259a1_tag_merge.py   Alembic 迁移（12 张表、部分唯一索引、检查约束）
-tests/                57 条用例（真库 + 真迁移）
+tests/                62 条用例（真库 + 真迁移）
 scripts/
   http_demo.py        真实 HTTP 往返记录 → evidence/http-transcript.txt
   collect_evidence.py pytest 全量输出、PG 版本、真实 DDL
@@ -61,7 +62,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 # 4) 跑测试（连接 127.0.0.1:55831 上的 PostgreSQL 16.9，会话级建库 + alembic upgrade head）
 export TAXONOMY_TEST_PG_PORT=55831
-python -m pytest                       # 57 passed
+python -m pytest                       # 62 passed
 
 # 5) 重新生成证据
 python scripts/http_demo.py
@@ -104,7 +105,7 @@ python scripts/collect_evidence.py
 
 ## 七、证据
 
-- `evidence/tests.txt`：`python -m pytest` 全量输出，末行 `57 passed`；
+- `evidence/tests.txt`：`python -m pytest` 全量输出，末行 `62 passed`；
 - `evidence/http-transcript.txt`：uvicorn 真实端口 + 真实 PostgreSQL 的 11 次 HTTP 往返
   （合并、幂等回放、别名解析、跨字典 400、中文检索）；
 - `evidence/pg-version.txt`：PostgreSQL 16.9 / UTF8 / collate C（因此中文检索用 ILIKE + 转义，不用 pg_trgm）；
