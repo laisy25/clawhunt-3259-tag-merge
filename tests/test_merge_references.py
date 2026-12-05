@@ -325,3 +325,44 @@ def test_merge_does_not_touch_unrelated_tags(session):
     assert str(data["unrelated"].id) in live
     assert tag_row(session, data["unrelated"].id)["status"] == "active"
     assert tag_row(session, data["unrelated"].id)["aliases"] == []
+
+
+@pytest.mark.parametrize(
+    ("object_type", "factory_name", "table"),
+    [
+        ("member_enterprise", "new_enterprise", "member_enterprise_tag"),
+        ("supply_demand_item", "new_item", "supply_demand_item_tag"),
+        ("capability_card", "new_card", "capability_card_tag"),
+        ("activity", "new_activity", "activity_tag"),
+    ],
+)
+def test_merge_each_object_type_migrates_to_target(session, object_type, factory_name, table):
+    """四张引用表逐张验收：每张表都单独断言「源清零、目标承接」。"""
+
+    data = build_fixture(session)
+    factory = {
+        "new_enterprise": new_enterprise,
+        "new_item": new_item,
+        "new_card": new_card,
+        "new_activity": new_activity,
+    }[factory_name]
+    fresh = factory(session)
+    attach(session, object_type=object_type, object_id=fresh.id, tag_id=data["source"].id)
+    session.commit()
+
+    result = merge_tag(
+        session,
+        org_id=ORG_ID,
+        source_tag_id=data["source"].id,
+        into_tag_id=data["target"].id,
+    )
+
+    assert result["migrated"][object_type] >= 1
+    live = live_reference_tags(session, object_type=object_type, object_id=fresh.id)
+    assert live == [str(data["target"].id)]
+    assert int(
+        session.execute(
+            text(f"SELECT count(*) FROM {table} WHERE org_id = :org AND tag_id = :tag AND deleted_at IS NULL"),
+            {"org": str(ORG_ID), "tag": str(data["source"].id)},
+        ).scalar_one()
+    ) == 0

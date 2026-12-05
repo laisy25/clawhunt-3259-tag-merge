@@ -6,7 +6,7 @@
 提交后发出 `taxonomy.tag_merged` 事件；跨字典合并一律 400。
 
 技术栈与平台约定一致：Python 3.11+ / FastAPI / SQLAlchemy 2 / Alembic / PostgreSQL 16（本地实测 16.9）。
-测试跑在真实 PostgreSQL 上（不 mock 数据库、不 `create_all` 绕过迁移），共 53 条用例。
+测试跑在真实 PostgreSQL 上（不 mock 数据库、不 `create_all` 绕过迁移），共 57 条用例。
 
 ## 一、实现要点
 
@@ -38,7 +38,7 @@ app/
     routes.py         合并、标签详情、别名解析、引用统计、健康检查
   main.py             应用装配
 migrations/versions/3259a1_tag_merge.py   Alembic 迁移（12 张表、部分唯一索引、检查约束）
-tests/                53 条用例（真库 + 真迁移）
+tests/                57 条用例（真库 + 真迁移）
 scripts/
   http_demo.py        真实 HTTP 往返记录 → evidence/http-transcript.txt
   collect_evidence.py pytest 全量输出、PG 版本、真实 DDL
@@ -61,7 +61,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 # 4) 跑测试（连接 127.0.0.1:55831 上的 PostgreSQL 16.9，会话级建库 + alembic upgrade head）
 export TAXONOMY_TEST_PG_PORT=55831
-python -m pytest                       # 53 passed
+python -m pytest                       # 57 passed
 
 # 5) 重新生成证据
 python scripts/http_demo.py
@@ -104,7 +104,7 @@ python scripts/collect_evidence.py
 
 ## 七、证据
 
-- `evidence/tests.txt`：`python -m pytest` 全量输出，末行 `53 passed`；
+- `evidence/tests.txt`：`python -m pytest` 全量输出，末行 `57 passed`；
 - `evidence/http-transcript.txt`：uvicorn 真实端口 + 真实 PostgreSQL 的 11 次 HTTP 往返
   （合并、幂等回放、别名解析、跨字典 400、中文检索）；
 - `evidence/pg-version.txt`：PostgreSQL 16.9 / UTF8 / collate C（因此中文检索用 ILIKE + 转义，不用 pg_trgm）；
