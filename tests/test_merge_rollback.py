@@ -82,12 +82,18 @@ def snapshot(session, data) -> dict:
     }
 
 
-def test_midway_failure_rolls_back_and_leaves_source_active(session):
+@pytest.mark.parametrize(
+    "failing_table",
+    ["member_enterprise_tag", "supply_demand_item_tag", "capability_card_tag", "activity_tag"],
+)
+def test_midway_failure_rolls_back_and_leaves_source_active(session, failing_table):
+    """迁移到第 1/2/3/4 张表时失败，整体都要回滚（四张表各跑一遍）。"""
+
     data = build_fixture(session)
     before = snapshot(session, data)
     assert before["source"]["status"] == "active"
 
-    install_failing_trigger(session, "activity_tag")
+    install_failing_trigger(session, failing_table)
     try:
         with pytest.raises(DBAPIError) as excinfo:
             merge_tag(
@@ -96,9 +102,9 @@ def test_midway_failure_rolls_back_and_leaves_source_active(session):
                 source_tag_id=data["source"].id,
                 into_tag_id=data["target"].id,
             )
-        assert "merge fault injection on activity_tag" in str(excinfo.value)
+        assert f"merge fault injection on {failing_table}" in str(excinfo.value)
     finally:
-        drop_failing_trigger(session, "activity_tag")
+        drop_failing_trigger(session, failing_table)
 
     after = snapshot(session, data)
     # 源标签状态与合并痕迹完全没变
@@ -106,7 +112,7 @@ def test_midway_failure_rolls_back_and_leaves_source_active(session):
     assert after["source"]["merged_into_id"] is None
     assert after["source"]["merged_at"] is None
     assert after["target_aliases"] == before["target_aliases"] == ["洁净能源"]
-    # 四张引用表的行数一条不差：前三张表里已经改过的行也回滚了
+    # 四张引用表的行数一条不差：失败点之前已经改过的行也回滚了
     assert after["refs"] == before["refs"] == {
         "member_enterprise": 1,
         "supply_demand_item": 1,

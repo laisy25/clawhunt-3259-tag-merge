@@ -149,3 +149,26 @@ def test_registry_table_has_foreign_key_to_tag(session):
             {"table": spec.table_name},
         ).all()
         assert row, spec.table_name
+
+
+def test_no_unregistered_tag_reference_tables(session):
+    """把「注册表之外没有其它引用表」变成可跑的证据：
+
+    扫库内所有带 tag_id 外键、且表名以 _tag 结尾的表，与注册表逐一对齐。
+    """
+
+    rows = session.execute(
+        text(
+            """
+            SELECT c.table_name
+              FROM information_schema.columns c
+             WHERE c.table_schema = current_schema()
+               AND c.column_name = 'tag_id'
+               AND c.table_name LIKE '%_tag'
+             ORDER BY c.table_name
+            """
+        )
+    ).scalars().all()
+
+    assert set(rows) == set(REGISTRY.table_names())
+    assert len(rows) == len(REGISTRY) == 4

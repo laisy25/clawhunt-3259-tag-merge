@@ -1,19 +1,19 @@
 ============================= test session starts =============================
 platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=1322036735
+Using --randomly-seed=430323678
 rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3259
 configfile: pytest.ini
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.170.28, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
-collected 57 items
+collected 61 items
 
-tests\test_migration.py ....                                             [  7%]
-tests\test_merge_cross_dictionary.py .........                           [ 22%]
-tests\test_concurrency.py ..                                             [ 26%]
-tests\test_alias_resolve.py ......                                       [ 36%]
-tests\test_merge_rollback.py ...                                         [ 42%]
-tests\test_api.py ..........                                             [ 59%]
-tests\test_registry.py ..........                                        [ 77%]
+tests\test_api.py ..........                                             [ 16%]
+tests\test_merge_rollback.py ......                                      [ 26%]
+tests\test_concurrency.py ..                                             [ 29%]
+tests\test_merge_cross_dictionary.py .........                           [ 44%]
+tests\test_registry.py ...........                                       [ 62%]
+tests\test_migration.py ....                                             [ 68%]
+tests\test_alias_resolve.py ......                                       [ 78%]
 tests\test_merge_references.py .............                             [100%]
 
 ============================== warnings summary ===============================
@@ -22,4 +22,4 @@ tests\test_merge_references.py .............                             [100%]
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 57 passed, 1 warning in 16.06s ========================
+======================= 61 passed, 1 warning in 20.17s ========================

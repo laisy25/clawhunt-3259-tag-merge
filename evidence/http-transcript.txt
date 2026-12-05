@@ -36,18 +36,18 @@ GET /api/taxonomy/healthz
   ]
 }
 
-GET /api/taxonomy/tags?dictionary_id=377d8138-6d63-4b3c-a3e9-602744d6e32f
+GET /api/taxonomy/tags?dictionary_id=e3cfa3dc-3420-4ac4-995b-18d2f388a8cc
 # 合并前：行业字典里的标签（新能源 / 清洁能源 / 储能）
 > HTTP 200
 > content-type: application/json
 > content-length: 783
 {
   "total": 3,
-  "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f",
+  "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc",
   "include_merged": false,
   "items": [
     {
-      "id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+      "id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
       "code": "clean-energy",
       "name": "清洁能源",
       "status": "active",
@@ -56,38 +56,38 @@ GET /api/taxonomy/tags?dictionary_id=377d8138-6d63-4b3c-a3e9-602744d6e32f
         "洁净能源"
       ],
       "parent_id": null,
-      "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+      "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
     },
     {
-      "id": "e7ecc3eb-ef2c-45ff-9c48-ff727b83afa8",
+      "id": "a07c3357-4df6-4254-a1e4-ce0a91086c3a",
       "code": "energy-storage",
       "name": "储能",
       "status": "active",
       "merged_into_id": null,
       "aliases": [],
-      "parent_id": "9ad64bda-9a69-45ce-89d3-95c82f4fecd0",
-      "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+      "parent_id": "b63a7fbb-2e49-4f37-8383-6213ba7bd7a2",
+      "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
     },
     {
-      "id": "9ad64bda-9a69-45ce-89d3-95c82f4fecd0",
+      "id": "b63a7fbb-2e49-4f37-8383-6213ba7bd7a2",
       "code": "new-energy",
       "name": "新能源",
       "status": "active",
       "merged_into_id": null,
       "aliases": [],
       "parent_id": null,
-      "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+      "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
     }
   ]
 }
 
-GET /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/references
+GET /api/taxonomy/tags/b63a7fbb-2e49-4f37-8383-6213ba7bd7a2/references
 # 合并前：源标签「新能源」名下的引用（企业 1、供需 1、能力卡 1、活动 1）
 > HTTP 200
 > content-type: application/json
 > content-length: 160
 {
-  "tag_id": "9ad64bda-9a69-45ce-89d3-95c82f4fecd0",
+  "tag_id": "b63a7fbb-2e49-4f37-8383-6213ba7bd7a2",
   "status": "active",
   "references": {
     "member_enterprise": 1,
@@ -97,7 +97,7 @@ GET /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/references
   }
 }
 
-POST /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/merge
+POST /api/taxonomy/tags/b63a7fbb-2e49-4f37-8383-6213ba7bd7a2/merge
 # 合并：新能源 -> 清洁能源（企业与活动已挂目标标签，应去重）
 > HTTP 200
 > content-type: application/json
@@ -106,17 +106,17 @@ POST /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/merge
   "ok": true,
   "already_merged": false,
   "source": {
-    "id": "9ad64bda-9a69-45ce-89d3-95c82f4fecd0",
+    "id": "b63a7fbb-2e49-4f37-8383-6213ba7bd7a2",
     "code": "new-energy",
     "name": "新能源",
     "status": "merged",
-    "merged_into_id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+    "merged_into_id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
     "aliases": [],
     "parent_id": null,
-    "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+    "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
   },
   "target": {
-    "id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+    "id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
     "code": "clean-energy",
     "name": "清洁能源",
     "status": "active",
@@ -126,9 +126,9 @@ POST /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/merge
       "新能源"
     ],
     "parent_id": null,
-    "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+    "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
   },
-  "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f",
+  "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc",
   "redirected_from": null,
   "merged_chain": [],
   "migrated": {
@@ -151,13 +151,13 @@ POST /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/merge
   "aliases_total": 2,
   "children_reparented": 1,
   "event": {
-    "id": "292e1edd-4e46-400e-bc39-0fd6b5742553",
+    "id": "99f4cb79-520a-42dc-b5a4-201f59c96bae",
     "name": "taxonomy.tag_merged"
   },
-  "merge_log_id": "fe46704d-59be-4156-acc8-45c492ddcdcd"
+  "merge_log_id": "9b208fde-7bd1-447e-8a37-82daa41c27c9"
 }
 
-POST /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/merge
+POST /api/taxonomy/tags/b63a7fbb-2e49-4f37-8383-6213ba7bd7a2/merge
 # 重复调用：幂等回放，不重复迁移、不重复发事件
 > HTTP 200
 > content-type: application/json
@@ -166,17 +166,17 @@ POST /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/merge
   "ok": true,
   "already_merged": true,
   "source": {
-    "id": "9ad64bda-9a69-45ce-89d3-95c82f4fecd0",
+    "id": "b63a7fbb-2e49-4f37-8383-6213ba7bd7a2",
     "code": "new-energy",
     "name": "新能源",
     "status": "merged",
-    "merged_into_id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+    "merged_into_id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
     "aliases": [],
     "parent_id": null,
-    "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+    "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
   },
   "target": {
-    "id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+    "id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
     "code": "clean-energy",
     "name": "清洁能源",
     "status": "active",
@@ -186,9 +186,9 @@ POST /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/merge
       "新能源"
     ],
     "parent_id": null,
-    "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+    "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
   },
-  "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f",
+  "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc",
   "redirected_from": null,
   "merged_chain": [],
   "migrated": {
@@ -211,33 +211,33 @@ POST /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0/merge
   "aliases_total": 2,
   "children_reparented": 1,
   "event": {
-    "id": "292e1edd-4e46-400e-bc39-0fd6b5742553",
+    "id": "99f4cb79-520a-42dc-b5a4-201f59c96bae",
     "name": "taxonomy.tag_merged"
   },
-  "merge_log_id": "fe46704d-59be-4156-acc8-45c492ddcdcd"
+  "merge_log_id": "9b208fde-7bd1-447e-8a37-82daa41c27c9"
 }
 
-GET /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0
+GET /api/taxonomy/tags/b63a7fbb-2e49-4f37-8383-6213ba7bd7a2
 # 合并后：源标签 status=merged、merged_into_id 指向目标
 > HTTP 200
 > content-type: application/json
 > content-length: 1102
 {
   "tag": {
-    "id": "9ad64bda-9a69-45ce-89d3-95c82f4fecd0",
+    "id": "b63a7fbb-2e49-4f37-8383-6213ba7bd7a2",
     "code": "new-energy",
     "name": "新能源",
     "status": "merged",
-    "merged_into_id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+    "merged_into_id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
     "aliases": [],
     "parent_id": null,
-    "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+    "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
   },
   "merged_chain": [
-    "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d"
+    "3db61280-5c7c-4ce3-a24e-a91833db0343"
   ],
   "final_target": {
-    "id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+    "id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
     "code": "clean-energy",
     "name": "清洁能源",
     "status": "active",
@@ -247,7 +247,7 @@ GET /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0
       "新能源"
     ],
     "parent_id": null,
-    "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+    "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
   },
   "references": {
     "member_enterprise": 0,
@@ -283,13 +283,13 @@ GET /api/taxonomy/tags/9ad64bda-9a69-45ce-89d3-95c82f4fecd0
   ]
 }
 
-GET /api/taxonomy/tags/2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d/references
+GET /api/taxonomy/tags/3db61280-5c7c-4ce3-a24e-a91833db0343/references
 # 合并后：目标标签承接全部 4 条有效引用
 > HTTP 200
 > content-type: application/json
 > content-length: 160
 {
-  "tag_id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+  "tag_id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
   "status": "active",
   "references": {
     "member_enterprise": 1,
@@ -299,7 +299,7 @@ GET /api/taxonomy/tags/2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d/references
   }
 }
 
-GET /api/taxonomy/tags/resolve?dictionary_id=377d8138-6d63-4b3c-a3e9-602744d6e32f&name=%E6%96%B0%E8%83%BD%E6%BA%90
+GET /api/taxonomy/tags/resolve?dictionary_id=e3cfa3dc-3420-4ac4-995b-18d2f388a8cc&name=%E6%96%B0%E8%83%BD%E6%BA%90
 # 按旧名解析：命中目标标签的别名
 > HTTP 200
 > content-type: application/json
@@ -307,7 +307,7 @@ GET /api/taxonomy/tags/resolve?dictionary_id=377d8138-6d63-4b3c-a3e9-602744d6e32
 {
   "matched_by": "alias",
   "match": {
-    "id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+    "id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
     "code": "clean-energy",
     "name": "清洁能源",
     "status": "active",
@@ -317,10 +317,10 @@ GET /api/taxonomy/tags/resolve?dictionary_id=377d8138-6d63-4b3c-a3e9-602744d6e32
       "新能源"
     ],
     "parent_id": null,
-    "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+    "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
   },
   "resolved": {
-    "id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
+    "id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
     "code": "clean-energy",
     "name": "清洁能源",
     "status": "active",
@@ -330,7 +330,7 @@ GET /api/taxonomy/tags/resolve?dictionary_id=377d8138-6d63-4b3c-a3e9-602744d6e32
       "新能源"
     ],
     "parent_id": null,
-    "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+    "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
   },
   "merged_chain": [],
   "references": {
@@ -341,7 +341,7 @@ GET /api/taxonomy/tags/resolve?dictionary_id=377d8138-6d63-4b3c-a3e9-602744d6e32
   }
 }
 
-POST /api/taxonomy/tags/e7ecc3eb-ef2c-45ff-9c48-ff727b83afa8/merge
+POST /api/taxonomy/tags/a07c3357-4df6-4254-a1e4-ce0a91086c3a/merge
 # 跨字典合并：必须 400（储能在行业字典，异地 在区域字典）
 > HTTP 400
 > content-type: application/json
@@ -351,31 +351,31 @@ POST /api/taxonomy/tags/e7ecc3eb-ef2c-45ff-9c48-ff727b83afa8/merge
     "code": "cross_dictionary_merge",
     "message": "只能在同一字典内合并标签",
     "details": {
-      "source_dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f",
-      "target_dictionary_id": "ba2c635f-0a4e-4245-93c9-b27b5d1a92ec"
+      "source_dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc",
+      "target_dictionary_id": "26f49e2a-56d6-4dc3-b992-da758bd6f57d"
     }
   }
 }
 
-GET /api/taxonomy/tags?dictionary_id=377d8138-6d63-4b3c-a3e9-602744d6e32f&keyword=%E5%82%A8%E8%83%BD
+GET /api/taxonomy/tags?dictionary_id=e3cfa3dc-3420-4ac4-995b-18d2f388a8cc&keyword=%E5%82%A8%E8%83%BD
 # 中文关键字 LIKE 检索（库为 C collate，走 ILIKE + 转义）
 > HTTP 200
 > content-type: application/json
 > content-length: 344
 {
   "total": 1,
-  "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f",
+  "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc",
   "include_merged": false,
   "items": [
     {
-      "id": "e7ecc3eb-ef2c-45ff-9c48-ff727b83afa8",
+      "id": "a07c3357-4df6-4254-a1e4-ce0a91086c3a",
       "code": "energy-storage",
       "name": "储能",
       "status": "active",
       "merged_into_id": null,
       "aliases": [],
-      "parent_id": "2c7bfd4f-cebb-48dc-88ca-7e37e4b1284d",
-      "dictionary_id": "377d8138-6d63-4b3c-a3e9-602744d6e32f"
+      "parent_id": "3db61280-5c7c-4ce3-a24e-a91833db0343",
+      "dictionary_id": "e3cfa3dc-3420-4ac4-995b-18d2f388a8cc"
     }
   ]
 }
